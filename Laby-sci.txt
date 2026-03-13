@@ -1,0 +1,53 @@
+// Type your Scilab code here and compute for free.
+// ====================================================================
+// WIZUALIZACJA I ANIMACJA FUNKCJI SINC W 3D ("SOMBRERO")
+// ====================================================================
+
+// 1. Inicjalizacja i czyszczenie
+clear;          // Usunięcie wszystkich zmiennych z pamięci
+clf;            // Wyczyszczenie okna graficznego (Clear Figure)
+
+// 2. Definicja przestrzeni (dziedziny)
+x = linspace(-10, 10, 80);  // 80 punktów na osi X w zakresie od -10 do 10
+y = linspace(-10, 10, 80);  // 80 punktów na osi Y w zakresie od -10 do 10
+[X, Y] = meshgrid(x, y);    // Utworzenie dwuwymiarowej siatki punktów
+
+// 3. Obliczenia matematyczne
+R = sqrt(X.^2 + Y.^2);      // Obliczenie odległości każdego punktu od środka (0,0)
+
+// Zabezpieczenie przed osobliwością matematyczną (dzieleniem przez zero)
+// Zastępujemy dokładne 0 wartością %eps (epsilon maszynowy)
+R(R == 0) = %eps;           
+
+// Obliczenie wartości na osi Z (w naszym przypadku nazwanej T)
+T = sin(R) ./ R;            // Operator ./ dzieli element po elemencie macierzy
+
+// 4. Rysowanie wykresu 3D
+f = gcf();                  // Pobranie uchwytu do okna graficznego (Get Current Figure)
+f.color_map = jetcolormap(64); // Ustawienie klasycznej, tęczowej mapy kolorów
+
+// Rysowanie powierzchni
+surf(x, y, T);              
+
+// 5. Opisy i estetyka
+title('Animacja obrotu funkcji Sombrero: T = sin(R)/R', 'fontsize', 4);
+xlabel('Os X', 'fontsize', 3);
+ylabel('Os Y', 'fontsize', 3);
+zlabel('Wartosc T', 'fontsize', 3);
+
+// 6. ANIMACJA OBROTU
+a = gca();                  // Pobranie uchwytu do aktualnych osi (Get Current Axes)
+alpha_start = a.rotation_angles(1); // Zapamiętanie domyślnego kąta nachylenia (elewacji)
+
+disp("Rozpoczynam animację obrotu...");
+
+// Pętla animacji: kąt 'theta' (obrót wokół osi Z) zmienia się od 0 do 360 stopni
+for theta = 0:2:360
+    // Zmiana kątów: [nachylenie_góra_dół, obrót_dookoła]
+    a.rotation_angles = [alpha_start, theta]; 
+    
+    sleep(30);  // Uśpienie skryptu na 30 milisekund (kontroluje prędkość animacji)
+    drawnow();  // Wymuszenie natychmiastowego odświeżenia okna graficznego
+end
+
+disp("Animacja zakończona.");
